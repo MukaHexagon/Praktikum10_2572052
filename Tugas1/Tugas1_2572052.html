@@ -1,0 +1,209 @@
+<!-- 2572052 - Keeffe Valent Eldrian -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Game – 2572052</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+  background-color: #1a1a2e;
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#navbar {
+  background-color: #16213e;
+  color: white;
+  padding: 10px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  font-weight: bold;
+  border-bottom: 3px solid #0f3460;
+}
+
+#game-area {
+  position: relative;
+  flex: 1;
+  background-color: #16213e;
+  overflow: hidden;
+}
+
+#overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  z-index: 10;
+}
+
+#game-over-text {
+  color: #e94560;
+  font-size: 28px;
+  font-weight: bold;
+  text-align: center;
+}
+
+#start-btn,
+#restart-btn {
+  background-color: green;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  font-size: 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#start-btn:hover,
+#restart-btn:hover {
+  background-color: #c73652;
+}
+
+.hidden {
+  display: none;
+}
+
+.target {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform 0.1s;
+}
+
+.target:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+  </style>
+</head>
+<body>
+
+  <div id="navbar">
+    <div>Waktu: <span id="time-left">30</span>s</div>
+    <div>Skor: <span id="score">0</span></div>
+  </div>
+
+  <div id="game-area">
+    <div id="overlay">
+      <div id="game-over-text" class="hidden"></div>
+      <button id="start-btn">Mulai Bermain</button>
+      <button id="restart-btn" class="hidden">Restart</button>
+    </div>
+  </div>
+
+  <script>
+
+var score    = 0;
+var timeLeft = 30;
+var gameTimer;
+var spawnTimer;
+
+var targetTypes = [
+  { points: 10, size: 120 },
+  { points: 20, size: 100 },
+  { points: 50, size: 80  }
+];
+
+var timeLeftEl   = document.getElementById('time-left');
+var scoreEl      = document.getElementById('score');
+var overlay      = document.getElementById('overlay');
+var gameOverText = document.getElementById('game-over-text');
+var startBtn     = document.getElementById('start-btn');
+var restartBtn   = document.getElementById('restart-btn');
+var gameArea     = document.getElementById('game-area');
+
+startBtn.addEventListener('click', function() {
+  score    = 0;
+  timeLeft = 30;
+  scoreEl.textContent    = score;
+  timeLeftEl.textContent = timeLeft;
+
+  overlay.style.display = 'none';
+
+  gameTimer = setInterval(function() {
+    timeLeft = timeLeft - 1;
+    timeLeftEl.textContent = timeLeft;
+    if (timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+
+  spawnTimer = setInterval(function() {
+    createTarget();
+  }, 500);
+});
+
+restartBtn.addEventListener('click', function() {
+  location.reload();
+});
+
+function createTarget() {
+  var target = document.createElement('img');
+  target.classList.add('target');
+
+  var randomIndex = Math.floor(Math.random() * targetTypes.length);
+  var type = targetTypes[randomIndex];
+
+  target.width  = type.size;
+  target.height = type.size;
+  target.src = 'mole.png';
+  target.alt = 'mole.png';
+
+  var x = Math.random() * (gameArea.clientWidth  - type.size) + (type.size / 2);
+  var y = Math.random() * (gameArea.clientHeight - type.size) + (type.size / 2);
+
+  target.style.left = x + 'px';
+  target.style.top  = y + 'px';
+
+  gameArea.appendChild(target);
+
+  target.addEventListener('click', function() {
+    score = score + type.points;
+    scoreEl.textContent = score;
+    target.remove();
+  });
+
+  setTimeout(function() {
+    target.remove();
+  }, 1500);
+}
+
+function endGame() {
+  clearInterval(gameTimer);
+  clearInterval(spawnTimer);
+
+  document.querySelectorAll('.target').forEach(function(t) {
+    t.remove();
+  });
+
+  overlay.style.display = 'flex';
+  gameOverText.textContent = 'Game Over! Skor kamu: ' + score;
+  gameOverText.classList.remove('hidden');
+  startBtn.classList.add('hidden');
+  restartBtn.classList.remove('hidden');
+}
+  </script>
+</body>
+</html>
